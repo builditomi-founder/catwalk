@@ -1,0 +1,21 @@
+name: arka-check
+on:
+  push:
+    branches: [check-arka]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofumpt has nothing to change
+        run: test -z "$(go run mvdan.cc/gofumpt@latest -l internal pkg cmd)"
+      - name: cmd/format leaves no difference
+        run: go run ./cmd/format && git diff --exit-code
+      - name: tests
+        run: go test ./...
